@@ -4,7 +4,7 @@
 
 Registro cronológico de versiones y mejoras implementadas en DeckMix Player, ordenado de la versión más reciente a la más antigua.
 
-## [v1.3.0] - DeckMix Remote Fase 1 (Interfaz Móvil Estilo Spotify y Audio Wi-Fi), Importación de Spotify, Caché Verificada de Stream, Modo de Inicio y Estabilidad
+## [v1.3.0] - DeckMix Remote Fase 1 (Interfaz Móvil Renovada y Audio Wi-Fi), Importación por Enlace y CSV, Caché Verificada de Stream, Modo de Inicio y Estabilidad
 
 *(Incluye todas las funciones, optimizaciones y correcciones de las compilaciones internas `v1.2.3`, `v1.2.5`, `v1.2.7` y `v1.2.8`. Ejecutable portable: `DeckMix-Player-Portable-1.3.0-x64.exe`, `SHA-256`: `3A4465F0C4A7EF1EE8AF7E3FC9B04FB1ACBFD6D9A50359658CC2E543B597E60A`.)*
 
@@ -24,8 +24,8 @@ Registro cronológico de versiones y mejoras implementadas en DeckMix Player, or
   - Movidas a `devDependencies` las dependencias exclusivas del frontend que Vite ya empaqueta en `out/renderer/` (`onnxruntime-web`, `lucide-react`, `react`, `react-dom`, `@dnd-kit/*`, `idb`), conservando en `dependencies` únicamente lo que usa `electron/main/` en runtime (`electron-updater`, `music-metadata`, `youtubei.js`). Redujo `app.asar` de `183.63 MB` a `41.53 MB` (`-77.4 %`) y `DeckMix-Player-Portable-1.3.0-x64.exe` de `120.97 MB` a `108.91 MB` sin perder ninguna función.
 - **Verificación de seguridad del ejecutable portable (`DeckMix-Player-Portable-1.3.0-x64.exe`):** análisis público en [VirusTotal (`0/63` detecciones)](https://www.virustotal.com/gui/file/3a4465f0c4a7ef1ee8af7e3fc9b04fb1acbfd6d9a50359658cc2e543b597e60a) (`SHA-256`: `3A4465F0C4A7EF1EE8AF7E3FC9B04FB1ACBFD6D9A50359658CC2E543B597E60A`).
 
-### DeckMix Remote Fase 1 (Interfaz Móvil Estilo Spotify y Reproducción Wi-Fi)
-- **Frontend móvil modular estilo Spotify Android (`remote.html`, `src/remote/*`, `electron.vite.config.ts`):**
+### DeckMix Remote Fase 1 (Interfaz Móvil Renovada y Reproducción Wi-Fi)
+- **Frontend móvil modular renovado (`remote.html`, `src/remote/*`, `electron.vite.config.ts`):**
   - Reescrito DeckMix Remote como aplicación React independiente (`remote.html`) con degradado dinámico extraído de la portada (`remoteColor.ts`), íconos SVG vectoriales (`remoteIcons.tsx`), línea de letra en vivo bajo la portada, barra superior compacta al hacer scroll, vista completa de letras sincronizadas con salto al tocar cada verso y hojas inferiores para **Fila de reproducción** (aleatorio, repetir y temporizador), **Connect** y **Menú de pista** (`...`).
   - Botón central dual de Play/Pausa: disco metálico cepillado con anillo `#1DB954` cuando la PC reproduce en **Modo Mix**, y círculo blanco sólido en modo normal o cuando el audio suena en el teléfono.
   - Botón rápido de volumen en la barra inferior del reproductor además del control de volumen dentro del panel **Connect**.
@@ -36,8 +36,8 @@ Registro cronológico de versiones y mejoras implementadas en DeckMix Player, or
   - Corregida la recarga de letras al cambiar de canción (`lyricsRevision` + búsqueda automática en LRCLIB), añadido respaldo híbrido de audio/portadas vía `localToStreamMap` y nueva tarjeta de **Playlist** activa debajo de **A continuación** (`GET /api/playlist`).
 
 ### Corrección de Errores, Optimización de Rendimiento y Limpieza de Código Duplicado
-- **Proceso Principal de Electron (`electron/main/fsUtils.ts`, `stemsStore.ts`, `streamAudioProxy.ts`, `ytMusicService.ts`, `remoteControlServer.ts`, `discordRpc.ts`, `spotifyImporter.ts`, `updater.ts`, `libraryBridge.ts`, `mediaTools.ts`, `userDataStore.ts`, `desktopIntegration.ts`, `miniPlayerWindow.ts`, `index.ts`):**
-  - Corregido el enmascaramiento de errores en `atomicWriteTextSync`, fugas de sockets/streams/listeners en `stemsStore` (`downloadFileWithRedirects`, deduplicación de descarga de modelo, podado por pares LRU) y `streamAudioProxy` (`proxyUpstream`, sobrescritura HTTP 200 y cancelación en arranque), condiciones de carrera con `forceRefresh` en `ytMusicService`, timeouts y limpieza de clientes SSE en `remoteControlServer`, `AbortController` en `updater`, cancelación de respuestas en `spotifyImporter`, chequeos `isDestroyed()` en `BrowserWindow`/`webContents` y registro de errores IPC/almacenamiento.
+- **Proceso Principal de Electron (`electron/main/fsUtils.ts`, `stemsStore.ts`, `streamAudioProxy.ts`, `ytMusicService.ts`, `remoteControlServer.ts`, `discordRpc.ts`, `updater.ts`, `libraryBridge.ts`, `mediaTools.ts`, `userDataStore.ts`, `desktopIntegration.ts`, `miniPlayerWindow.ts`, `index.ts`):**
+  - Corregido el enmascaramiento de errores en `atomicWriteTextSync`, fugas de sockets/streams/listeners en `stemsStore` (`downloadFileWithRedirects`, deduplicación de descarga de modelo, podado por pares LRU) y `streamAudioProxy` (`proxyUpstream`, sobrescritura HTTP 200 y cancelación en arranque), condiciones de carrera con `forceRefresh` en `ytMusicService`, timeouts y limpieza de clientes SSE en `remoteControlServer`, `AbortController` en `updater`, cancelación de respuestas en el importador externo de playlists, chequeos `isDestroyed()` en `BrowserWindow`/`webContents` y registro de errores IPC/almacenamiento.
   - Centralizados helpers comunes de sistema de archivos, red, LRU, rangos HTTP y diálogos seguros en `fsUtils.ts`; selectores IPC pasados a `fs.promises`, detección única de FFmpeg (`inFlightFfmpegDetect`) y límites en cachés de búsqueda/archivos externos preservando compatibilidad estricta con bytecode V8 (`.cjsc`).
 - **Motor de Audio, DSP, Stems y Lógica Mix (`src/audio/*`, `src/analysis/*`, `src/mix/*`, `src/stems/*`):**
   - Corregidas carreras por token en `stopMixPreview` y saltos de silencio en cambio a stems duales en `AudioEngine`, reinicio de `playbackRate` en `vocalSourceNode` y bordes de loop en `Deck`, validación de `postMixRampSecB` y protecciones contra `NaN` en `offlineMixRenderer` y `dsp`, clave completa de caché en `findTopOptimalMixPoints` (`mixMath`), preservación de flags en `analysisQueue`, liberación de tensores ONNX y manejo de errores del worker en `stemService`/`stemWorker`, además de diagnóstico vía `reportDevError`.
@@ -49,12 +49,12 @@ Registro cronológico de versiones y mejoras implementadas en DeckMix Player, or
   - Corregido el bucle `requestAnimationFrame` en segundo plano (`visibilitychange`) y limpieza de arrastre en `MasterMeter` y `WaveformCanvas`, carreras en vista previa CUE/stems en `MixTransitionPanel`, listeners `wheel` pasivos en `PlayerBar`, revocación segura de ObjectURLs en `EditAnalysisModal`, volcado pendiente de acento personalizado al desmontar `SettingsView` y bloqueos de cierre/Escape en modales, manteniendo intactos todos los efectos visuales, blurs, colores dinámicos, visualizador de espectro y scroll unificado (`relative z-0 isolate`) en `TrackList`.
   - Extraídos componentes y utilidades compartidas (`HorizontalShelf.tsx`, `SeekSlider.tsx`, `componentHelpers.tsx`), memoizados `StreamHomeSection`, `StreamDetailView`, `PlaylistCover` y cálculos de espectro, y desacoplados efectos pesados de actualizaciones no relacionadas de `analysesById`.
 
-### Importación de Playlists y Álbumes de Spotify (Enlace Público + CSV)
-- **Importador por enlace público y archivo `.csv` (`electron/main/spotifyImporter.ts`, `src/utils/spotifyImport.ts`, `src/components/SpotifyImportModal.tsx`, `electron/main/index.ts`, `electron/preload/index.ts`):**
-  - Extracción en Electron `main` de playlists y álbumes públicos vía `open.spotify.com/embed/...` (`__NEXT_DATA__`) con resolución de enlaces cortos (`spotify.link` / `spoti.fi`) y guardado local de portada, junto a selector/drag-and-drop nativo de archivos `.csv` compatible con Exportify, TuneMyMusic, Soundiiz y CSV genéricos (delimitador `,` o `;`, comillas RFC-4180 y duraciones en `ms` o `mm:ss`).
-  - Modos seleccionables **Híbrido (Local + Stream)**, **Solo Local** y **Solo Stream** con barra de progreso, cancelación segura y detalle de temas sin coincidencia integrado mediante `usePlayer.importSpotifyPlaylist`.
+### Importación Externa de Playlists y Álbumes (Enlace Público + CSV)
+- **Importador por enlace público y archivo `.csv` (`electron/main/index.ts`, `electron/preload/index.ts`):**
+  - Extracción en Electron `main` de playlists y álbumes públicos a partir de enlaces compartidos (con resolución de enlaces cortos y guardado local de portada), junto a selector/drag-and-drop nativo de archivos `.csv` compatible con exportaciones estándar (delimitador `,` o `;`, comillas RFC-4180 y duraciones en `ms` o `mm:ss`).
+  - Modos seleccionables **Híbrido (Local + Stream)**, **Solo Local** y **Solo Stream** con barra de progreso, cancelación segura y detalle de temas sin coincidencia.
 - **Puntos de acceso rápidos (`src/components/Sidebar.tsx`, `src/components/TopBar.tsx`, `src/components/SearchView.tsx`, `src/App.tsx`):**
-  - Incorporada la opción **"Importar desde Spotify..."** en los menús de creación del Sidebar y detección automática de enlaces de Spotify al pegarlos o pulsar Enter en el buscador global (`Ctrl+K`).
+  - Incorporada la opción de importación en los menús de creación del Sidebar y detección automática de enlaces públicos de playlists/álbumes al pegarlos o pulsar Enter en el buscador global (`Ctrl+K`).
 
 ### Caché Verificada de Stream, Sincronización DSP de Tempo/Armonía y Auto-Mix en Vivo con Stream
 - **Caché de disco verificada por chunks para DSP y Modo Mix (`electron/main/ytMusicService.ts`, `electron/main/streamAudioProxy.ts`, `electron/main/mediaTools.ts`, `electron/main/index.ts`):**

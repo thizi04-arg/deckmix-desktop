@@ -4,7 +4,7 @@
 
 Chronological record of versions and improvements implemented in DeckMix Player, ordered from newest to oldest.
 
-## [v1.3.0] - DeckMix Remote Phase 1 (Spotify-Style Mobile UI & Wi-Fi Audio), Spotify Import, Verified Stream Disk Cache, Startup Mode, and Stability Pass
+## [v1.3.0] - DeckMix Remote Phase 1 (Redesigned Mobile UI & Wi-Fi Audio), Public Link & CSV Import, Verified Stream Disk Cache, Startup Mode, and Stability Pass
 
 *(Includes all features, optimizations, and fixes from internal builds `v1.2.3`, `v1.2.5`, `v1.2.7`, and `v1.2.8`. Portable build: `DeckMix-Player-Portable-1.3.0-x64.exe`, `SHA-256`: `3A4465F0C4A7EF1EE8AF7E3FC9B04FB1ACBFD6D9A50359658CC2E543B597E60A`.)*
 
@@ -25,7 +25,7 @@ Chronological record of versions and improvements implemented in DeckMix Player,
 - **Portable executable security verification (`DeckMix-Player-Portable-1.3.0-x64.exe`):** public [VirusTotal scan report (`0/63` detections)](https://www.virustotal.com/gui/file/3a4465f0c4a7ef1ee8af7e3fc9b04fb1acbfd6d9a50359658cc2e543b597e60a) (`SHA-256`: `3A4465F0C4A7EF1EE8AF7E3FC9B04FB1ACBFD6D9A50359658CC2E543B597E60A`).
 
 ### DeckMix Remote Phase 1 (Mobile UI Redesign & Wi-Fi Audio Playback)
-- **Modular Spotify-style mobile frontend (`remote.html`, `src/remote/*`, `electron.vite.config.ts`):**
+- **Modular mobile frontend (`remote.html`, `src/remote/*`, `electron.vite.config.ts`):**
   - Rebuilt DeckMix Remote as a standalone React entry (`remote.html`) with dynamic cover-extracted background gradients (`remoteColor.ts`), clean SVG controls (`remoteIcons.tsx`), synced inline lyric line, sticky compact scroll header, expandable full-screen synced lyrics view with tap-to-seek, bottom sheets for **Queue** (shuffle, repeat, sleep timer), **Connect**, and **Track Menu** (`...`).
   - Added dual Play/Pause button styling: brushed metallic disc with `#1DB954` ring when controlling PC playback in Mix Mode, and solid white circle for standard PC mode or phone playback.
   - Added quick volume popover button in the bottom bar alongside the volume control inside the Connect sheet.
@@ -36,8 +36,8 @@ Chronological record of versions and improvements implemented in DeckMix Player,
   - Fixed lyrics not refreshing on track change (`lyricsRevision` + automatic LRCLIB lookup), added hybrid `localToStreamMap` audio/cover fallback, and added the active **Playlist** card below **Up next** (`GET /api/playlist`).
 
 ### Bug Fixes, Performance Optimization, and Code Deduplication
-- **Electron Main Process (`electron/main/fsUtils.ts`, `stemsStore.ts`, `streamAudioProxy.ts`, `ytMusicService.ts`, `remoteControlServer.ts`, `discordRpc.ts`, `spotifyImporter.ts`, `updater.ts`, `libraryBridge.ts`, `mediaTools.ts`, `userDataStore.ts`, `desktopIntegration.ts`, `miniPlayerWindow.ts`, `index.ts`):**
-  - Fixed atomic file writes masking errors (`atomicWriteTextSync`), socket/stream/listener teardown leaks in `stemsStore` (`downloadFileWithRedirects`, `inFlightModelDownload`, paired LRU cache pruning) and `streamAudioProxy` (`proxyUpstream`, HTTP 200 continuation overwrite, startup cancel guard), in-flight `forceRefresh` race conditions in `ytMusicService`, read timeouts and SSE client eviction in `remoteControlServer`, `AbortController` timeouts in `updater`, async body cancellation in `spotifyImporter`, `isDestroyed()` guards on `BrowserWindow`/`webContents`, and IPC/storage error logging.
+- **Electron Main Process (`electron/main/fsUtils.ts`, `stemsStore.ts`, `streamAudioProxy.ts`, `ytMusicService.ts`, `remoteControlServer.ts`, `discordRpc.ts`, `updater.ts`, `libraryBridge.ts`, `mediaTools.ts`, `userDataStore.ts`, `desktopIntegration.ts`, `miniPlayerWindow.ts`, `index.ts`):**
+  - Fixed atomic file writes masking errors (`atomicWriteTextSync`), socket/stream/listener teardown leaks in `stemsStore` (`downloadFileWithRedirects`, `inFlightModelDownload`, paired LRU cache pruning) and `streamAudioProxy` (`proxyUpstream`, HTTP 200 continuation overwrite, startup cancel guard), in-flight `forceRefresh` race conditions in `ytMusicService`, read timeouts and SSE client eviction in `remoteControlServer`, `AbortController` timeouts in `updater`, async body cancellation in the external playlist importer, `isDestroyed()` guards on `BrowserWindow`/`webContents`, and IPC/storage error logging.
   - Consolidated shared filesystem, network, LRU, byte-range, and safe dialog helpers into `fsUtils.ts`; switched IPC file pickers to async `fs.promises`, added `inFlightFfmpegDetect` deduplication, and bound search/external-file maps while keeping full V8 bytecode `.cjsc` compatibility.
 - **Audio Engine, DSP, Stems, and Mix Logic (`src/audio/*`, `src/analysis/*`, `src/mix/*`, `src/stems/*`):**
   - Fixed `stopMixPreview` async token races and stem switch fade gaps in `AudioEngine`, dual-stem `vocalSourceNode` rate resets and loop-wrap edges in `Deck`, `postMixRampSecB` clamping and `NaN` guards in `offlineMixRenderer` and `dsp`, `findTopOptimalMixPoints` cache key invalidation in `mixMath`, `enqueueJob` flag preservation in `analysisQueue`, ONNX tensor disposal and `stemWorker` error recovery in `stemService`/`stemWorker`, and dev diagnostics via `reportDevError`.
@@ -49,12 +49,12 @@ Chronological record of versions and improvements implemented in DeckMix Player,
   - Fixed `requestAnimationFrame` background polling (`visibilitychange`) and pointer drag cleanup in `MasterMeter` and `WaveformCanvas`, CUE preview and stem separation races in `MixTransitionPanel`, passive `wheel` volume listeners in `PlayerBar`, ObjectURL revocation in `EditAnalysisModal`, unmounted accent CSS flush in `SettingsView`, and modal busy/Escape guards while preserving every visual effect, blur, dynamic color, spectrum visualizer, and unified scroll (`relative z-0 isolate`) in `TrackList`.
   - Extracted reusable `HorizontalShelf.tsx`, `SeekSlider.tsx`, and `componentHelpers.tsx`, memoized `StreamHomeSection` / `StreamDetailView` / `PlaylistCover` / spectrum RGB lookups, and decoupled heavy list/preview effects from unrelated `analysesById` updates.
 
-### Spotify Playlist & Album Import (Public Links + CSV)
-- **Public link & CSV importer (`electron/main/spotifyImporter.ts`, `src/utils/spotifyImport.ts`, `src/components/SpotifyImportModal.tsx`, `electron/main/index.ts`, `electron/preload/index.ts`):**
-  - Added Spotify playlist/album metadata extraction in Electron `main` via `open.spotify.com/embed/...` (`__NEXT_DATA__`), including shortlink resolution (`spotify.link` / `spoti.fi`) and offline cover caching, plus a native `.csv` picker/dropzone supporting Exportify, TuneMyMusic, Soundiiz, and generic CSV exports (`;` or `,` delimiters, RFC-4180 quotes, `ms` / `mm:ss` durations).
-  - Added selectable **Hybrid (Local + Stream)**, **Local only**, and **Stream only** matching modes with real-time progress, cancellation, and unmatched-track reporting backed by `usePlayer.importSpotifyPlaylist`.
+### External Playlist & Album Import (Public Links + CSV)
+- **Public link & CSV importer (`electron/main/index.ts`, `electron/preload/index.ts`):**
+  - Added public playlist/album metadata extraction in Electron `main` from share links (including shortlink resolution and offline cover caching), plus a native `.csv` picker/dropzone supporting common spreadsheet/playlist exports (`;` or `,` delimiters, RFC-4180 quotes, `ms` / `mm:ss` durations).
+  - Added selectable **Hybrid (Local + Stream)**, **Local only**, and **Stream only** matching modes with real-time progress, cancellation, and unmatched-track reporting.
 - **Entry points (`src/components/Sidebar.tsx`, `src/components/TopBar.tsx`, `src/components/SearchView.tsx`, `src/App.tsx`):**
-  - Added **"Import from Spotify..."** to the Sidebar playlist creation menus and automatic Spotify URL detection when pasting links into the global search bar (`Ctrl+K`).
+  - Added playlist import entry points to the Sidebar playlist creation menus and automatic public playlist/album link detection when pasting links into the global search bar (`Ctrl+K`).
 
 ### Verified Stream Disk Cache, DSP Tempo/Key Sync, and Live Auto-Mix for Stream
 - **Audio-only chunked disk cache for Stream DSP & Mix (`electron/main/ytMusicService.ts`, `electron/main/streamAudioProxy.ts`, `electron/main/mediaTools.ts`, `electron/main/index.ts`):**
