@@ -4,7 +4,7 @@
 
 Chronological record of versions and improvements implemented in DeckMix Player, ordered from newest to oldest.
 
-## [v1.3.0] - DeckMix Remote Phase 1 (Redesigned Mobile UI & Wi-Fi Audio), Public Link & CSV Import, Verified Stream Disk Cache, Startup Mode, and Stability Pass
+## [v1.3.0] - DeckMix Remote Phase 1 (Redesigned Mobile UI & Wi-Fi Audio), Spotify Link & CSV Import, Verified Stream Disk Cache, Startup Mode, and Stability Pass
 
 *(Includes all features, optimizations, and fixes from internal builds `v1.2.3`, `v1.2.5`, `v1.2.7`, and `v1.2.8`. Portable build: `DeckMix-Player-Portable-1.3.0-x64.exe`, `SHA-256`: `3A4465F0C4A7EF1EE8AF7E3FC9B04FB1ACBFD6D9A50359658CC2E543B597E60A`.)*
 
@@ -49,12 +49,12 @@ Chronological record of versions and improvements implemented in DeckMix Player,
   - Fixed `requestAnimationFrame` background polling (`visibilitychange`) and pointer drag cleanup in `MasterMeter` and `WaveformCanvas`, CUE preview and stem separation races in `MixTransitionPanel`, passive `wheel` volume listeners in `PlayerBar`, ObjectURL revocation in `EditAnalysisModal`, unmounted accent CSS flush in `SettingsView`, and modal busy/Escape guards while preserving every visual effect, blur, dynamic color, spectrum visualizer, and unified scroll (`relative z-0 isolate`) in `TrackList`.
   - Extracted reusable `HorizontalShelf.tsx`, `SeekSlider.tsx`, and `componentHelpers.tsx`, memoized `StreamHomeSection` / `StreamDetailView` / `PlaylistCover` / spectrum RGB lookups, and decoupled heavy list/preview effects from unrelated `analysesById` updates.
 
-### External Playlist & Album Import (Public Links + CSV)
-- **Public link & CSV importer (`electron/main/index.ts`, `electron/preload/index.ts`):**
-  - Added public playlist/album metadata extraction in Electron `main` from share links (including shortlink resolution and offline cover caching), plus a native `.csv` picker/dropzone supporting common spreadsheet/playlist exports (`;` or `,` delimiters, RFC-4180 quotes, `ms` / `mm:ss` durations).
+### Spotify Playlist & Album Import (Public Links + CSV)
+- **Public Spotify link & CSV importer (`electron/main/spotifyImporter.ts`, `src/utils/spotifyImport.ts`, `src/components/SpotifyImportModal.tsx`, `electron/main/index.ts`, `electron/preload/index.ts`):**
+  - Added public Spotify playlist/album metadata extraction in Electron `main` from share links (including `spotify.link` / `spoti.fi` shortlink resolution and offline cover caching), plus a native `.csv` picker/dropzone supporting Exportify, TuneMyMusic, Soundiiz, and generic CSV exports (`;` or `,` delimiters, RFC-4180 quotes, `ms` / `mm:ss` durations).
   - Added selectable **Hybrid (Local + Stream)**, **Local only**, and **Stream only** matching modes with real-time progress, cancellation, and unmatched-track reporting.
 - **Entry points (`src/components/Sidebar.tsx`, `src/components/TopBar.tsx`, `src/components/SearchView.tsx`, `src/App.tsx`):**
-  - Added playlist import entry points to the Sidebar playlist creation menus and automatic public playlist/album link detection when pasting links into the global search bar (`Ctrl+K`).
+  - Added **"Import from Spotify..."** to the Sidebar playlist creation menus and automatic Spotify link detection when pasting links directly into the global search bar (`Ctrl+K`).
 
 ### Verified Stream Disk Cache, DSP Tempo/Key Sync, and Live Auto-Mix for Stream
 - **Audio-only chunked disk cache for Stream DSP & Mix (`electron/main/ytMusicService.ts`, `electron/main/streamAudioProxy.ts`, `electron/main/mediaTools.ts`, `electron/main/index.ts`):**

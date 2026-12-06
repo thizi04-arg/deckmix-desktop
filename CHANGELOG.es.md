@@ -4,7 +4,7 @@
 
 Registro cronológico de versiones y mejoras implementadas en DeckMix Player, ordenado de la versión más reciente a la más antigua.
 
-## [v1.3.0] - DeckMix Remote Fase 1 (Interfaz Móvil Renovada y Audio Wi-Fi), Importación por Enlace y CSV, Caché Verificada de Stream, Modo de Inicio y Estabilidad
+## [v1.3.0] - DeckMix Remote Fase 1 (Interfaz Móvil Renovada y Audio Wi-Fi), Importación de Spotify y CSV, Caché Verificada de Stream, Modo de Inicio y Estabilidad
 
 *(Incluye todas las funciones, optimizaciones y correcciones de las compilaciones internas `v1.2.3`, `v1.2.5`, `v1.2.7` y `v1.2.8`. Ejecutable portable: `DeckMix-Player-Portable-1.3.0-x64.exe`, `SHA-256`: `3A4465F0C4A7EF1EE8AF7E3FC9B04FB1ACBFD6D9A50359658CC2E543B597E60A`.)*
 
@@ -49,12 +49,12 @@ Registro cronológico de versiones y mejoras implementadas en DeckMix Player, or
   - Corregido el bucle `requestAnimationFrame` en segundo plano (`visibilitychange`) y limpieza de arrastre en `MasterMeter` y `WaveformCanvas`, carreras en vista previa CUE/stems en `MixTransitionPanel`, listeners `wheel` pasivos en `PlayerBar`, revocación segura de ObjectURLs en `EditAnalysisModal`, volcado pendiente de acento personalizado al desmontar `SettingsView` y bloqueos de cierre/Escape en modales, manteniendo intactos todos los efectos visuales, blurs, colores dinámicos, visualizador de espectro y scroll unificado (`relative z-0 isolate`) en `TrackList`.
   - Extraídos componentes y utilidades compartidas (`HorizontalShelf.tsx`, `SeekSlider.tsx`, `componentHelpers.tsx`), memoizados `StreamHomeSection`, `StreamDetailView`, `PlaylistCover` y cálculos de espectro, y desacoplados efectos pesados de actualizaciones no relacionadas de `analysesById`.
 
-### Importación Externa de Playlists y Álbumes (Enlace Público + CSV)
-- **Importador por enlace público y archivo `.csv` (`electron/main/index.ts`, `electron/preload/index.ts`):**
-  - Extracción en Electron `main` de playlists y álbumes públicos a partir de enlaces compartidos (con resolución de enlaces cortos y guardado local de portada), junto a selector/drag-and-drop nativo de archivos `.csv` compatible con exportaciones estándar (delimitador `,` o `;`, comillas RFC-4180 y duraciones en `ms` o `mm:ss`).
+### Importación de Playlists y Álbumes de Spotify (Enlace Público + CSV)
+- **Importador por enlace público de Spotify y archivo `.csv` (`electron/main/spotifyImporter.ts`, `src/utils/spotifyImport.ts`, `src/components/SpotifyImportModal.tsx`, `electron/main/index.ts`, `electron/preload/index.ts`):**
+  - Extracción en Electron `main` de playlists y álbumes públicos de Spotify a partir de enlaces compartidos (con resolución de enlaces cortos `spotify.link` / `spoti.fi` y guardado local de portada), junto a selector/drag-and-drop nativo de archivos `.csv` compatible con Exportify, TuneMyMusic, Soundiiz y CSV genéricos (delimitador `,` o `;`, comillas RFC-4180 y duraciones en `ms` o `mm:ss`).
   - Modos seleccionables **Híbrido (Local + Stream)**, **Solo Local** y **Solo Stream** con barra de progreso, cancelación segura y detalle de temas sin coincidencia.
 - **Puntos de acceso rápidos (`src/components/Sidebar.tsx`, `src/components/TopBar.tsx`, `src/components/SearchView.tsx`, `src/App.tsx`):**
-  - Incorporada la opción de importación en los menús de creación del Sidebar y detección automática de enlaces públicos de playlists/álbumes al pegarlos o pulsar Enter en el buscador global (`Ctrl+K`).
+  - Incorporada la opción **"Importar desde Spotify..."** en los menús de creación del Sidebar y detección automática al pegar enlaces de Spotify directamente en el buscador global (`Ctrl+K`).
 
 ### Caché Verificada de Stream, Sincronización DSP de Tempo/Armonía y Auto-Mix en Vivo con Stream
 - **Caché de disco verificada por chunks para DSP y Modo Mix (`electron/main/ytMusicService.ts`, `electron/main/streamAudioProxy.ts`, `electron/main/mediaTools.ts`, `electron/main/index.ts`):**
