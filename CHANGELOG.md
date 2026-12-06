@@ -4,6 +4,21 @@
 
 Chronological record of versions and improvements implemented in DeckMix Player, ordered from newest to oldest.
 
+## [v1.3.1] - Portable Stream Fix, Rate-Limit-Free Update Checker, and Built-In Official Discord RPC App ID
+
+*(Hotfix release built on `v1.3.0`. Portable build: `DeckMix-Player-Portable-1.3.1-x64.exe`, `SHA-256`: `354583D97D3DF1ACDB88F42F1C544D9B82D850F19A448971D1543C32FED0A1DD`.)*
+
+### Bug Fixes & Out-of-the-Box Improvements
+- **Fixed Stream DeckMix loading in packaged portable builds (`electron/main/fsUtils.ts`, `electron/main/ytMusicService.ts`):**
+  - Replaced cwd-dependent `new Function('return import("youtubei.js")')` with `importFromMain('youtubei.js')`, resolving `youtubei.js` directly from `app.asar/node_modules` via `createRequire` (with `pathToFileURL` absolute ESM fallback), fixing false connection errors when launching the portable `.exe` from outside the development directory.
+- **Fixed `GitHub HTTP 403` rate-limit errors on update checks (`electron/main/updater.ts`):**
+  - Switched portable/unpacked update detection to read the official `HEAD https://github.com/thizi04-arg/deckmix-desktop/releases/latest` redirect (`Location: /releases/tag/<tag>`) via `node:https` without consuming `api.github.com` unauthenticated IP quota, keeping the REST API as secondary fallback with a clear localized message on `403`/`429`.
+- **Official Discord Rich Presence Client ID out of the box (`electron/main/discordRpc.ts`, `src/i18n/locales/{en,es}/settings.ts`):**
+  - Embedded DeckMix Player's official Discord Application ID (`1574576319344156823`) as default whenever the custom Client ID field is empty, so Discord Rich Presence works immediately upon toggling it on while still allowing users to override it with a custom ID in **Settings**.
+- **Portable executable security verification (`DeckMix-Player-Portable-1.3.1-x64.exe`):** public [VirusTotal scan report (`0/64` detections)](https://www.virustotal.com/gui/file/354583d97d3df1acdb88f42f1c544d9b82d850f19a448971d1543c32fed0a1dd) (`SHA-256`: `354583D97D3DF1ACDB88F42F1C544D9B82D850F19A448971D1543C32FED0A1DD`).
+
+---
+
 ## [v1.3.0] - DeckMix Remote Phase 1 (Redesigned Mobile UI & Wi-Fi Audio), Spotify Link & CSV Import, Verified Stream Disk Cache, Startup Mode, and Stability Pass
 
 *(Includes all features, optimizations, and fixes from internal builds `v1.2.3`, `v1.2.5`, `v1.2.7`, and `v1.2.8`. Portable build: `DeckMix-Player-Portable-1.3.0-x64.exe`, `SHA-256`: `3A4465F0C4A7EF1EE8AF7E3FC9B04FB1ACBFD6D9A50359658CC2E543B597E60A`.)*

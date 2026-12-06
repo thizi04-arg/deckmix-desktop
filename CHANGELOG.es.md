@@ -4,6 +4,21 @@
 
 Registro cronológico de versiones y mejoras implementadas en DeckMix Player, ordenado de la versión más reciente a la más antigua.
 
+## [v1.3.1] - Corrección de Stream en Portable, Avisador de Actualizaciones sin HTTP 403 y Client ID Oficial de Discord
+
+*(Parche hotfix basado en `v1.3.0`. Ejecutable portable: `DeckMix-Player-Portable-1.3.1-x64.exe`, `SHA-256`: `354583D97D3DF1ACDB88F42F1C544D9B82D850F19A448971D1543C32FED0A1DD`.)*
+
+### Correcciones y Mejoras Listas para Usar
+- **Corregida la carga de Stream DeckMix en el ejecutable portable (`electron/main/fsUtils.ts`, `electron/main/ytMusicService.ts`):**
+  - Reemplazado `new Function('return import("youtubei.js")')` (que dependía de la carpeta actual de ejecución) por `importFromMain('youtubei.js')`, resolviendo `youtubei.js` directamente dentro de `app.asar/node_modules` mediante `createRequire` (con respaldo ESM por URL `file://` absoluta) y eliminando el falso error de conexión al abrir el `.exe` desde cualquier ubicación.
+- **Corregido el error `GitHub HTTP 403` al buscar actualizaciones (`electron/main/updater.ts`):**
+  - Cambiada la detección de nuevas versiones en portable/desempaquetado para leer el redirect oficial `HEAD https://github.com/thizi04-arg/deckmix-desktop/releases/latest` (`Location: /releases/tag/<tag>`) vía `node:https` sin consumir la cuota de IP de `api.github.com`, dejando la API REST como respaldo secundario con aviso claro ante `403`/`429`.
+- **Client ID oficial de Discord Rich Presence integrado por defecto (`electron/main/discordRpc.ts`, `src/i18n/locales/{en,es}/settings.ts`):**
+  - Incorporado el Application ID oficial de DeckMix Player (`1574576319344156823`) como valor por defecto cuando el campo está vacío, para que Discord Rich Presence funcione al instante apenas se activa el switch sin necesidad de crear una app propia, manteniendo la opción de sobrescribirlo en **Configuración**.
+- **Verificación de seguridad del ejecutable portable (`DeckMix-Player-Portable-1.3.1-x64.exe`):** análisis público en [VirusTotal (`0/64` detecciones)](https://www.virustotal.com/gui/file/354583d97d3df1acdb88f42f1c544d9b82d850f19a448971d1543c32fed0a1dd) (`SHA-256`: `354583D97D3DF1ACDB88F42F1C544D9B82D850F19A448971D1543C32FED0A1DD`).
+
+---
+
 ## [v1.3.0] - DeckMix Remote Fase 1 (Interfaz Móvil Renovada y Audio Wi-Fi), Importación de Spotify y CSV, Caché Verificada de Stream, Modo de Inicio y Estabilidad
 
 *(Incluye todas las funciones, optimizaciones y correcciones de las compilaciones internas `v1.2.3`, `v1.2.5`, `v1.2.7` y `v1.2.8`. Ejecutable portable: `DeckMix-Player-Portable-1.3.0-x64.exe`, `SHA-256`: `3A4465F0C4A7EF1EE8AF7E3FC9B04FB1ACBFD6D9A50359658CC2E543B597E60A`.)*
