@@ -4,6 +4,191 @@
 
 Registro cronológico de versiones y mejoras implementadas en DeckMix Player, ordenado de la versión más reciente a la más antigua.
 
+## [v1.3.0] - DeckMix Remote Fase 1 (Interfaz Móvil Estilo Spotify y Audio Wi-Fi), Importación de Spotify, Caché Verificada de Stream, Modo de Inicio y Estabilidad
+
+*(Incluye todas las funciones, optimizaciones y correcciones de las compilaciones internas `v1.2.3`, `v1.2.5`, `v1.2.7` y `v1.2.8`. Ejecutable portable: `DeckMix-Player-Portable-1.3.0-x64.exe`, `SHA-256`: `3A4465F0C4A7EF1EE8AF7E3FC9B04FB1ACBFD6D9A50359658CC2E543B597E60A`.)*
+
+### Modo de Inicio Configurable, Correcciones del Mini Reproductor y Limpieza de la Barra
+- **Preferencia de modo al abrir DeckMix (`Local` / `Stream`) (`src/state/usePlayer.tsx`, `src/components/SettingsView.tsx`, `src/i18n/locales/{en,es}/settings.ts`):**
+  - Agregado el selector **Modo al abrir DeckMix** dentro de **Configuración -> Biblioteca y Archivos** (también indexado en el buscador de Ajustes) para elegir si DeckMix arranca siempre en modo **Local** o **Stream**, persistido de forma síncrona en `deckmix:startupAppMode_v1`.
+- **Correcciones en el Mini Reproductor nativo (`electron/main/miniPlayerWindow.ts`, `src/vite-env.d.ts`, `src/components/MiniPlayerButton.tsx`, `src/components/NativeMiniPlayer.tsx`, `src/components/MiniPlayerSurface.tsx`):**
+  - Corregida la carga de portadas en temas Stream y pistas híbridas enviando la URL remota directamente, sumando respaldo `fallbackCoverUrl` si falla la carátula local y agregando `referrerPolicy="no-referrer"` en las imágenes.
+  - Corregido el atasco de controles visibles al retirar el cursor en tamaño mediano/grande reemplazando `:hover` / `focus-within` pegajosos por estado explícito `coverHovered` con limpieza en `mouseleave` / `blur` y `has-[:focus-visible]` para teclado.
+  - En el tamaño pequeño/compacto se ocultó el botón de ajustes y se dejó siempre visible el botón de pista anterior (`SkipBack`).
+- **Menú contextual en la barra de reproducción y botón del panel derecho (`src/components/PlayerBar.tsx`, `src/i18n/locales/{en,es}/playback.ts`):**
+  - Reagrupados Loops cuantizados, Stems y Temporizador de apagado dentro de un único botón de 3 puntos verticales (`MoreVertical`) con submenús.
+  - Ocultado el botón para mostrar/ocultar la barra lateral derecha mientras está abierta, apareciendo únicamente cuando está oculta.
+- **Corrección del repositorio de avisos de actualización (`electron/main/updater.ts`, `electron-builder.yml`):**
+  - Apuntada la comprobación de GitHub Releases y la configuración de publicación a `thizi04-arg/deckmix-desktop`, habilitando el aviso de nuevas versiones vía API de GitHub (abrir página de descarga) tanto en el `.exe` Portable como en builds desempaquetados sin `app-update.yml`.
+- **Optimización de empaquetado liviano de `app.asar` (`package.json`, `package-lock.json`):**
+  - Movidas a `devDependencies` las dependencias exclusivas del frontend que Vite ya empaqueta en `out/renderer/` (`onnxruntime-web`, `lucide-react`, `react`, `react-dom`, `@dnd-kit/*`, `idb`), conservando en `dependencies` únicamente lo que usa `electron/main/` en runtime (`electron-updater`, `music-metadata`, `youtubei.js`). Redujo `app.asar` de `183.63 MB` a `41.53 MB` (`-77.4 %`) y `DeckMix-Player-Portable-1.3.0-x64.exe` de `120.97 MB` a `108.91 MB` sin perder ninguna función.
+- **Verificación de seguridad del ejecutable portable (`DeckMix-Player-Portable-1.3.0-x64.exe`):** análisis público en [VirusTotal (`0/63` detecciones)](https://www.virustotal.com/gui/file/3a4465f0c4a7ef1ee8af7e3fc9b04fb1acbfd6d9a50359658cc2e543b597e60a) (`SHA-256`: `3A4465F0C4A7EF1EE8AF7E3FC9B04FB1ACBFD6D9A50359658CC2E543B597E60A`).
+
+### DeckMix Remote Fase 1 (Interfaz Móvil Estilo Spotify y Reproducción Wi-Fi)
+- **Frontend móvil modular estilo Spotify Android (`remote.html`, `src/remote/*`, `electron.vite.config.ts`):**
+  - Reescrito DeckMix Remote como aplicación React independiente (`remote.html`) con degradado dinámico extraído de la portada (`remoteColor.ts`), íconos SVG vectoriales (`remoteIcons.tsx`), línea de letra en vivo bajo la portada, barra superior compacta al hacer scroll, vista completa de letras sincronizadas con salto al tocar cada verso y hojas inferiores para **Fila de reproducción** (aleatorio, repetir y temporizador), **Connect** y **Menú de pista** (`...`).
+  - Botón central dual de Play/Pausa: disco metálico cepillado con anillo `#1DB954` cuando la PC reproduce en **Modo Mix**, y círculo blanco sólido en modo normal o cuando el audio suena en el teléfono.
+  - Botón rápido de volumen en la barra inferior del reproductor además del control de volumen dentro del panel **Connect**.
+- **Backend HTTP para audio Wi-Fi, letras y portadas Stream (`electron/main/remoteControlServer.ts`, `electron/main/index.ts`, `electron/preload/index.ts`, `src/vite-env.d.ts`, `src/state/usePlayer.tsx`, `src/storage/db.ts`):**
+  - Corregida la falta de portadas en temas Stream mediante proxy seguro por URL (`GET /api/cover?url=...`) con lista de dominios permitidos y caché LRU, más miniaturas de portada en la fila.
+  - Agregado `GET /api/audio` con soporte HTTP `Range` (`206 Partial Content`) para archivos locales y pistas Stream `yt:*`, habilitando reproducción real en **Este teléfono** con controles Media Session en pantalla de bloqueo y Bluetooth desde **Connect**.
+  - Agregado `GET /api/lyrics` y `deckmix:remote-push-lyrics`, junto a los comandos `play`, `pause`, `toggle-shuffle` y `cycle-repeat`.
+  - Corregida la recarga de letras al cambiar de canción (`lyricsRevision` + búsqueda automática en LRCLIB), añadido respaldo híbrido de audio/portadas vía `localToStreamMap` y nueva tarjeta de **Playlist** activa debajo de **A continuación** (`GET /api/playlist`).
+
+### Corrección de Errores, Optimización de Rendimiento y Limpieza de Código Duplicado
+- **Proceso Principal de Electron (`electron/main/fsUtils.ts`, `stemsStore.ts`, `streamAudioProxy.ts`, `ytMusicService.ts`, `remoteControlServer.ts`, `discordRpc.ts`, `spotifyImporter.ts`, `updater.ts`, `libraryBridge.ts`, `mediaTools.ts`, `userDataStore.ts`, `desktopIntegration.ts`, `miniPlayerWindow.ts`, `index.ts`):**
+  - Corregido el enmascaramiento de errores en `atomicWriteTextSync`, fugas de sockets/streams/listeners en `stemsStore` (`downloadFileWithRedirects`, deduplicación de descarga de modelo, podado por pares LRU) y `streamAudioProxy` (`proxyUpstream`, sobrescritura HTTP 200 y cancelación en arranque), condiciones de carrera con `forceRefresh` en `ytMusicService`, timeouts y limpieza de clientes SSE en `remoteControlServer`, `AbortController` en `updater`, cancelación de respuestas en `spotifyImporter`, chequeos `isDestroyed()` en `BrowserWindow`/`webContents` y registro de errores IPC/almacenamiento.
+  - Centralizados helpers comunes de sistema de archivos, red, LRU, rangos HTTP y diálogos seguros en `fsUtils.ts`; selectores IPC pasados a `fs.promises`, detección única de FFmpeg (`inFlightFfmpegDetect`) y límites en cachés de búsqueda/archivos externos preservando compatibilidad estricta con bytecode V8 (`.cjsc`).
+- **Motor de Audio, DSP, Stems y Lógica Mix (`src/audio/*`, `src/analysis/*`, `src/mix/*`, `src/stems/*`):**
+  - Corregidas carreras por token en `stopMixPreview` y saltos de silencio en cambio a stems duales en `AudioEngine`, reinicio de `playbackRate` en `vocalSourceNode` y bordes de loop en `Deck`, validación de `postMixRampSecB` y protecciones contra `NaN` en `offlineMixRenderer` y `dsp`, clave completa de caché en `findTopOptimalMixPoints` (`mixMath`), preservación de flags en `analysisQueue`, liberación de tensores ONNX y manejo de errores del worker en `stemService`/`stemWorker`, además de diagnóstico vía `reportDevError`.
+  - Unificados helpers de curvas, compases y reverb entre `mixMath`, `masterEq`, `presets`, `adaptiveMix`, `AudioEngine`, `Deck` y `offlineMixRenderer`; reutilización de buffers `Float64Array` STFT/iSTFT y cachés en `smartOrder`; preservando intactos `public/worklets/pitchShifterProcessor.js`, las reglas de `lowMemoryDevice` y la protección de buffers de Auto-Mix.
+- **Estado Global, Almacenamiento, Letras y Utilidades (`src/state/*`, `src/storage/*`, `src/lyrics/*`, `src/utils/*`):**
+  - Corregida la limpieza prematura de `savedStreamTracks` antes de `prefsLoaded`, protegidas las pistas `yt:*` y `ext:*` frente al podado local y sobrescritura de duración, eliminada la mutación in-place de `Map` memoizados (`upsertTrackMapsInRefs` / `removeTrackIdsFromMapsInRefs`), aislados errores asíncronos con `playbackRequestEpochRef`, añadida cancelación limpia en Auto-Mix y coalescencia en `syncBridgeFolder`, corregidos timeouts de 10 s en `lrclibClient`/`useTrackLyrics` y limpieza de recursos en `playlistJson`/`coverColor`.
+  - Reducidas asignaciones innecesarias de `Set`/`Map` en `usePlayer.tsx` y objetos por render en `useKeyboardShortcuts.ts`, junto con consolidación de helpers de color, fetch de audio, saneamiento de respaldos JSON, conversión a `Blob` y actualización de análisis en IndexedDB.
+- **Componentes UI y Rendimiento de Render (`src/App.tsx`, `src/components/*.tsx`):**
+  - Corregido el bucle `requestAnimationFrame` en segundo plano (`visibilitychange`) y limpieza de arrastre en `MasterMeter` y `WaveformCanvas`, carreras en vista previa CUE/stems en `MixTransitionPanel`, listeners `wheel` pasivos en `PlayerBar`, revocación segura de ObjectURLs en `EditAnalysisModal`, volcado pendiente de acento personalizado al desmontar `SettingsView` y bloqueos de cierre/Escape en modales, manteniendo intactos todos los efectos visuales, blurs, colores dinámicos, visualizador de espectro y scroll unificado (`relative z-0 isolate`) en `TrackList`.
+  - Extraídos componentes y utilidades compartidas (`HorizontalShelf.tsx`, `SeekSlider.tsx`, `componentHelpers.tsx`), memoizados `StreamHomeSection`, `StreamDetailView`, `PlaylistCover` y cálculos de espectro, y desacoplados efectos pesados de actualizaciones no relacionadas de `analysesById`.
+
+### Importación de Playlists y Álbumes de Spotify (Enlace Público + CSV)
+- **Importador por enlace público y archivo `.csv` (`electron/main/spotifyImporter.ts`, `src/utils/spotifyImport.ts`, `src/components/SpotifyImportModal.tsx`, `electron/main/index.ts`, `electron/preload/index.ts`):**
+  - Extracción en Electron `main` de playlists y álbumes públicos vía `open.spotify.com/embed/...` (`__NEXT_DATA__`) con resolución de enlaces cortos (`spotify.link` / `spoti.fi`) y guardado local de portada, junto a selector/drag-and-drop nativo de archivos `.csv` compatible con Exportify, TuneMyMusic, Soundiiz y CSV genéricos (delimitador `,` o `;`, comillas RFC-4180 y duraciones en `ms` o `mm:ss`).
+  - Modos seleccionables **Híbrido (Local + Stream)**, **Solo Local** y **Solo Stream** con barra de progreso, cancelación segura y detalle de temas sin coincidencia integrado mediante `usePlayer.importSpotifyPlaylist`.
+- **Puntos de acceso rápidos (`src/components/Sidebar.tsx`, `src/components/TopBar.tsx`, `src/components/SearchView.tsx`, `src/App.tsx`):**
+  - Incorporada la opción **"Importar desde Spotify..."** en los menús de creación del Sidebar y detección automática de enlaces de Spotify al pegarlos o pulsar Enter en el buscador global (`Ctrl+K`).
+
+### Caché Verificada de Stream, Sincronización DSP de Tempo/Armonía y Auto-Mix en Vivo con Stream
+- **Caché de disco verificada por chunks para DSP y Modo Mix (`electron/main/ytMusicService.ts`, `electron/main/streamAudioProxy.ts`, `electron/main/mediaTools.ts`, `electron/main/index.ts`):**
+  - Conservado el inicio instantáneo de streaming para reproducción normal en `<audio>` cuando la pista aún no está cacheada, reservando la descarga completa verificada bajo demanda (`?full=1`) en `userData/cache/stream-audio/`.
+  - Priorizados streams adaptativos de solo audio (`audio/mp4` / `audio/webm`) descargados en chunks `Range` de `1.5 MB` con validación estricta de bytes completos (`bytesWritten === totalBytes`), escritura atómica `.tmp` + `rename`, deduplicación single-flight por `videoId`, política LRU (`25` temas / `180 MB`) y limpieza/aborto seguro en `before-quit` (incluyendo procesos FFmpeg). Mantiene respaldo en `itag 18` con extracción rápida de audio vía FFmpeg (`-vn -c:a copy`).
+- **Decodificación unificada DSP, duración exacta y Auto-Mix en vivo con Stream (`src/utils/audioSource.ts`, `src/types/music.ts`, `src/analysis/analysisQueue.ts`, `src/audio/AudioEngine.ts`, `src/state/usePlayer.tsx`, `src/components/MixTransitionPanel.tsx`):**
+  - Validación de `Content-Length` en `readAudioSourceBuffer` y unificación de `decodeFileForAnalysis` en pistas `stream` usando `AudioEngine.decodeTrackAudio` sobre el `AudioContext` principal para que la onda, BPM, armonía y beatgrid coincidan exactamente con el audio reproducido.
+  - Incorporado `STREAM_ANALYSIS_VERSION = 3` para re-analizar automáticamente análisis previos incompletos de pistas `yt:*`, sincronización de duración real decodificada en `syncTrackDuration` para `streamTracksById`, auto-análisis DSP al abrir el Editor Mix y habilitación de Auto-Mix en vivo con `AudioBuffer` en transiciones con pistas de Stream.
+
+---
+
+## [v1.2.8] - Modo Global Stream DeckMix, Playlists Híbridas, Stems ONNX, Smart Set Order, Loops/Sampler y Discord RPC v2
+
+*(Compilación interna basada en `v1.2.7`; no compilada aún como `.exe` en la repo pública.)*
+
+### Stream DeckMix, Modo Global `Local | Stream` y Playlists Híbridas
+- **Motor de streaming integrado en Electron (`electron/main/ytMusicService.ts`, `electron/main/streamAudioProxy.ts`, `electron/main/index.ts`, `electron/preload/index.ts`, `src/audio/AudioEngine.ts`, `src/audio/cuePlayer.ts`):**
+  - Integración de `youtubei.js` usando `net.fetch` de Chromium en lugar de Undici (evitando `UND_ERR_HEADERS_OVERFLOW`), evaluador JS aislado en `node:vm` para descifrado de URLs y selección de formato progresivo con soporte completo de cabeceras `Range` y salto libre en la barra de progreso.
+  - Proxy HTTP local en `127.0.0.1` protegido por token de sesión con CORS completo (`Access-Control-Allow-Origin: *`), envío de `User-Agent`/`Origin`/`Referer`, renovación automática ante `403`/`410` y compatibilidad directa con Web Audio API (EQ, crossfade y Modo Mix).
+- **Switch global `Local | Stream`, Inicio unificado y Buscador único (`TopBar.tsx`, `HomeView.tsx`, `StreamHomeSection.tsx`, `StreamDetailView.tsx`, `SearchView.tsx`, `NowPlayingPanel.tsx`, `NowPlayingStageView.tsx`, `src/types/music.ts`, `src/i18n/`):**
+  - Nuevo selector `Local | Stream` a la derecha del buscador global (`Ctrl+K`) en `TopBar` (arrancando siempre en `Local`), con placeholder y resultados adaptados al modo activo y marca unificada **Stream DeckMix**.
+  - Inicio mantiene las 4 píldoras estándar (`Todo`, `Música`, `Álbumes`, `Artistas`) en ambos modos, junto con historial local de reproducción reciente, recomendaciones, vistas dedicadas de detalle de álbum/artista y mejora automática de portadas cuadradas sin franjas negras 4:3 (`referrerPolicy="no-referrer"`).
+- **Conversión de contexto y playlists híbridas (`usePlayer.tsx`, `streamMatching.ts`, `streamContextMenu.tsx`, `Sidebar.tsx`, `TrackList.tsx`):**
+  - Al cambiar entre `Local` y `Stream` se preserva la reproducción y la cola activa, convirtiendo el contexto abierto: el buscador relanza la consulta en el nuevo modo, álbumes y artistas buscan su equivalente local/online y las playlists locales se resuelven progresivamente en segundo plano en Stream (concurrencia `2`, cancelación limpia al cambiar de vista y caché persistente en `localStorage`).
+  - Habilitado **Agregar a playlist**, **Nueva playlist...** y **Tus me gusta** para pistas de Stream con persistencia local de metadatos/portadas y etiquetas de origen `(local)`, `(stream)` o `(stream y local)` junto al nombre de cada playlist en el Sidebar.
+
+### Stems ONNX, Smart Set Order, Loops Cuantizados y Sampler por Beats
+- **Separación de Stems Base + Voz (`src/stems/stemService.ts`, `src/stems/stemWorker.ts`, `src/stems/mdxConfig.ts`, `src/stems/stft.ts`, `src/stems/fft.ts`, `electron/main/stemsStore.ts`, `Deck.ts`, `AudioEngine.ts`, `WaveformCanvas.tsx`, `MixTransitionPanel.tsx`):**
+  - Procesamiento en Web Worker con `onnxruntime-web` para separar **Base / Instrumental** y **Voz** con caché persistente en disco, edición de curvas de stems sobre `WaveformCanvas.tsx` y ganancias de stems persistentes por deck dentro del grafo Web Audio.
+- **Smart Set Order (`src/mix/smartOrder.ts`, `src/components/SmartOrderModal.tsx`, `TrackList.tsx`, `usePlayer.tsx`):**
+  - Reordenamiento inteligente de playlists priorizando compatibilidad armónica Camelot, cercanía de BPM y progresión de energía.
+- **Loops cuantizados, Beatjump y Sampler de teclado por beats (`Deck.ts`, `AudioEngine.ts`, `PlayerBar.tsx`, `useKeyboardShortcuts.ts`):**
+  - Controles de loop cuantizado al compás y saltos Beatjump integrados en los decks y la barra inferior, junto al mapeo de teclas `0–9` en `useKeyboardShortcuts.ts` como saltos cuantizados al beat para samplear la canción en vivo.
+
+### Discord Rich Presence v2 y Portadas Online
+- **Presencia mejorada y anti-rate-limit (`electron/main/discordRpc.ts`, `electron/main/index.ts`):**
+  - Activación de `status_display_type: 2` para mostrar la canción directamente debajo del perfil de Discord y reemplazo del icono genérico por la portada real de la pista en reproducción.
+  - Limpieza avanzada de consultas (remoción de tags entre paréntesis/corchetes y sufijos), búsqueda en cascada `artista + título` -> `artista + álbum` en iTunes con fallback automático a la API pública de Deezer.
+  - Debounce al cambiar de pista (`450 ms`), espera de portada (`700 ms`), cola de salida con throttle (`1.5 s`) y epoch incremental (`trackEpoch`) para garantizar sincronización exacta al saltar múltiples temas seguidos, más reporte al Modo Desarrollador (`discord-rpc`).
+
+### Migración a Arquitectura 100 % Electron Desktop (Fase 1)
+- **Eliminación del modo web `localhost` y servidor HTTP duplicado (`electron.vite.config.ts`, `package.json`, `index.html`):**
+  - Eliminados `vite.config.ts`, `src/storage/libraryScanner.ts`, `public/manifest.webmanifest` y los lanzadores Chrome (`scripts/DeckMix.bat`, `scripts/launch-deckmix.vbs`, `scripts/run-deckmix.ps1`), unificando el flujo en Electron (`electron:dev` / `electron:build`) y conservando `scripts/DeckMix-Dev.bat`.
+  - Removidos todos los fallbacks `fetch('/api/local-library/*')`, `EventSource('/api/app-session/stream')`, `showDirectoryPicker` / `FileSystemDirectoryHandle` y la capa Document Picture-in-Picture de `MiniPlayerButton.tsx` (dejando exclusivamente el mini reproductor nativo).
+- **Drag & Drop y selector de archivos nativos en Electron (`electron/preload/index.ts`, `electron/main/index.ts`, `src/storage/localBridge.ts`, `src/App.tsx`, `src/state/usePlayer.tsx`):**
+  - Agregados `webUtils.getPathForFile` (`getPathForFile`), `deckmix:bridge-pick-files` y `deckmix:bridge-resolve-dropped-paths` vía `contextBridge` para importar carpetas y archivos sueltos directamente contra `electron/main/libraryBridge.ts`.
+  - Limpiadas las bifurcaciones `isElectron` / web-only en `usePlayer.tsx`, `stemService.ts`, `lrclibClient.ts`, `audioSource.ts`, `Deck.ts`, `cuePlayer.ts`, `AudioEngine.ts` y vistas UI junto con las claves i18n huérfanas en paridad ES/EN.
+
+### Detección de Estado Offline y Respuesta Segura Sin Internet
+- **Guardas en Electron main, motor de audio y letras (`electron/main/discordRpc.ts`, `electron/main/ytMusicService.ts`, `electron/main/streamAudioProxy.ts`, `electron/main/updater.ts`, `src/audio/Deck.ts`, `src/audio/AudioEngine.ts`, `src/lyrics/lrclibClient.ts`, `src/lyrics/useTrackLyrics.ts`):**
+  - Incorporadas validaciones con `net.isOnline()` y detección de errores DNS/red offline para que Discord RPC (iTunes/Deezer) y LRCLIB omitan consultas remotas sin spammear avisos de Modo Desarrollador al escuchar música local sin internet (manteniendo archivos `.lrc` locales y reintento automático al recuperar conexión).
+  - Protegido el backend de Stream, el proxy HTTP local (`503 Offline`) y `Deck.loadStream` (timeout de `15 s` y reinicio de estado a `error`) para evitar que las canciones de Stream queden cargando indefinidamente sin internet.
+- **Avisos visibles sin conexión en la UI (`TopBar.tsx`, `StreamHomeSection.tsx`, `SearchView.tsx`, `StreamDetailView.tsx`, `TrackList.tsx`, `usePlayer.tsx`):**
+  - Estado reactivo `isOnline` (`navigator.onLine` + `deckmix:desktop-is-online`) con banners claros de sin conexión en las vistas de Stream, indicador en el botón `Stream` de la barra superior y accesos rápidos para volver a modo Local o reintentar.
+
+---
+
+## [v1.2.7] - Acento Dinámico, Ajustes por Categorías, Scroll Virtualizado a 60 FPS y Auto-Mix Procedural
+
+*(Compilación interna basada en `v1.2.5`; no compilada aún como `.exe` en la repo pública.)*
+
+### Interfaz, Personalización y Ajustes
+- **Color de acento dinámico global y logo adaptable (`src/utils/accentTheme.ts`, `src/utils/coverColor.ts`, `src/index.css`, `src/main.tsx`, `DeckMixLogo.tsx`, `electron/main/index.ts`, `electron/preload/index.ts`, `db.ts`, `backup.ts`, `usePlayer.tsx`, `SettingsView.tsx`, `MiniPlayerButton.tsx`, `NativeMiniPlayer.tsx`):**
+  - Incorporados **4 modos de acento** en toda la interfaz (`dm-accent`): **clásico DeckMix**, **color personalizado** (con selector nativo debounced a `140 ms` para arrastre fluido), **color del sistema en Windows** (vía `systemPreferences.getAccentColor()` y evento en vivo `accent-color-changed`), y **color dinámico de la portada** en reproducción (`extractCoverUiAccentFromImageUrl`).
+  - El fondo del isotipo `DeckMixLogo` y el contraste automático del trazo (`--dm-logo-ink`) se adaptan en tiempo real junto con la ventana principal y los mini reproductores web/nativo, con arranque sin parpadeo desde `main.tsx`.
+- **Reorganización de Ajustes en hub por categorías (`SettingsView.tsx`, `src/i18n/locales/es/settings.ts`, `src/i18n/locales/en/settings.ts`):**
+  - Vista principal estructurada con tarjeta superior de perfil (botón renombrado de `Editar perfil` a **`Ver perfil`** / **`View profile`**) y menú por secciones (**6 categorías** en escritorio: `Visuales e Idioma`, `Sonido y Audio`, `Biblioteca y Carpetas`, `Respaldos y Datos`, `Escritorio y Remoto`, `Avanzado y Acerca de`; **5 categorías** en web).
+  - Buscador global transversal entre categorías, reinicio automático del scroll (`scrollTop = 0`) al entrar o volver al índice y soporte de tecla `Escape` protegido cuando hay un diálogo abierto o el buscador está enfocado.
+
+### Motor Auto-Mix Procedural
+- **Sintetizador adaptativo de curvas por par de canciones (`src/mix/adaptiveMix.ts`, `src/mix/mixMath.ts`, `src/mix/presets.ts`, `usePlayer.tsx`, `offlineMixRenderer.ts`, `MixTransitionPanel.tsx`, `src/i18n/`):**
+  - Reemplazo de la selección estática de presets en Auto-Mix por un sintetizador determinista (`synthesizeAdaptiveMixCurves`) que muestrea 17 puntos del perfil espectral, graves/medios/agudos, energía, drops (`cueDropSec` o saltos de energía), presencia vocal, choque vocal, BPM y compatibilidad Camelot en la ventana exacta de cruce.
+  - Genera curvas propias de **volumen** (pivote cuantizado al compás y compensación de densidad central), **EQ 3 bandas** (swap de graves anclado al audio, recorte vocal dinámico en medios y limpieza complementaria de agudos), **filtros independientes por deck** (HPF/LPF/Q) y **efectos por deck** (`echo` sincronizado al BPM o `reverb`).
+  - Unificado entre editor Mix, reproducción automática en vivo y exportación offline, con ciclo de **4 variantes creativas** al volver a pulsar `Auto` (`Auto · 2/4..4/4`) y resíntesis automática al cambiar entre los candidatos de `Punto 1/3..3/3`.
+
+### Rendimiento y Estabilidad
+- **Scroll fluido a 60 fps en playlists y Biblioteca local (`TrackList.tsx`, `TrackRow.tsx`):** virtualización por ventana para listas de más de `40` pistas (`VIRTUAL_OVERSCAN = 10`) con medición por `ResizeObserver`, throttling con `requestAnimationFrame` sin reflows forzados, preservación del ítem arrastrado (`@dnd-kit`), `decoding="async"`, `contain: layout style` en filas y omisión de `backdrop-blur` cuando la cabecera fija está oculta.
+- **Estabilidad GPU y memoria en Electron Windows (`electron/main/index.ts`):** agregados `disable-features=SkiaGraphite` y `disable-gpu-shader-disk-cache` en `win32` para evitar bloqueos sobre `DawnGraphiteCache` (`0x20`) y reinicios/caídas del proceso GPU (`exit_code=34` / `error_code=18`) bajo presión de memoria manteniendo aceleración D3D11, junto al guard `safeSendToMainWindow`.
+
+---
+
+## [v1.2.5] - Mejoras del Modo Mix (WSOLA y Auto-Mix), Modales Propios, Playlists JSON, Menús Contextuales y Buscador
+
+*(Compilación interna basada en `v1.2.3`; no compilada aún como `.exe` en la repo pública.)*
+
+### Motor de Audio y Modo Mix
+- **Pitch Shifter WSOLA acoplado en estéreo (`public/worklets/pitchShifterProcessor.js`, `src/audio/offlineMixRenderer.ts`):** reemplazo del escalado fijo por overlap-add (WSOLA) acoplado entre canales izquierdo y derecho tanto en el AudioWorklet en tiempo real como en la exportación offline WAV/FLAC/MP3, con crossfade suave de bypass (`~5.5 ms`) para reducir el artefacto metálico/flanging al activar Key Lock o Key Shift.
+- **Algoritmo Auto-Mix y pre-escucha más naturales (`src/mix/mixMath.ts`, `src/mix/presets.ts`, `src/audio/AudioEngine.ts`, `src/components/MixTransitionPanel.tsx`):**
+  - Activación de `tempoRampMode: 'post-mix'` por defecto en presets automáticos para estabilizar el BPM de Track B suavemente después del cruce (en lugar de hacerlo durante la mezcla), con rampa proporcional `postMixRampSecB` (`3.5–10 s`) y post-roll dinámico en pre-escucha.
+  - Ajuste del umbral `autoKeyLock` a `3.5 %` y duración automática dinámica (`4` vs `8` compases mediante `selectOptimalAutoBars`).
+  - Selector rotativo de hasta **3 puntos óptimos** de mezcla (`findTopOptimalMixPoints` + botón `"Punto X/3"`) y resincronización en vivo de la pre-escucha (`scheduleLivePreviewResync`) al modificar controles del panel Mix.
+- **Retiro del módulo experimental Vocal/Stems Mid/Side (`MixTransitionPanel.tsx`, `Deck.ts`, `offlineMixRenderer.ts`, `types/mix.ts`, `mixStorage.ts`, `src/i18n/`):** eliminado el atenuador Mid/Side de voces/base para evitar degradación tonal y preparar una futura integración dedicada de separación por stems.
+
+### Interfaz Nativa, Playlists JSON y Menús Contextuales
+- **Diálogos de confirmación nativos de la interfaz (`src/utils/confirmDialog.ts`, `src/components/ConfirmDialogHost.tsx`, `App.tsx`, `MixTransitionPanel.tsx`, `EditAnalysisModal.tsx`, `LinkFolderModal.tsx`, `SettingsView.tsx`, `usePlayer.tsx`):** reemplazo de los **18 `window.confirm(...)`** de escritorio/navegador por un modal propio integrado con la estética de DeckMix, variantes `default` / `warning` / `danger`, bloqueo de atajos en fase de captura, navegación por teclado y foco seguro inicial en Cancelar (conservando los selectores nativos de archivos).
+- **Exportación e importación de playlists en JSON (`src/storage/playlistJson.ts`, `usePlayer.tsx`, `TrackList.tsx`, `Sidebar.tsx`, `HomeView.tsx`):** botón **Exportar JSON** en cada playlist y entrada **Importar playlist (JSON)** en el menú `+ Crear` (clic izquierdo o derecho), con emparejamiento automático frente a la biblioteca local y restauración de sus transiciones Mix asociadas.
+- **Menús contextuales globales con clic derecho (`src/utils/contextMenu.ts`, `src/components/ContextMenuHost.tsx`, `App.tsx`, `Sidebar.tsx`, `CatalogGrid.tsx`, `TrackList.tsx`, `HomeView.tsx`, `PlayerBar.tsx`, `NowPlayingPanel.tsx`):** sistema unificado de menú contextual posicionado dentro de la ventana y extendido a playlists, carpetas, tarjetas de inicio, artistas, álbumes, filas de pista, barra inferior y panel de reproducción actual.
+
+### Buscador No Persistente, Historial e Internacionalización
+- **Aislamiento del filtro local en listas (`TrackList.tsx`):** desacoplamiento total entre el `searchQuery` global y el filtro interno de listas (`listSearchQuery`, reseteado automáticamente al cambiar de vista), evitando que una búsqueda activa en el buscador superior siga filtrando playlists, Tus me gusta, Biblioteca local, Álbumes o Artistas.
+- **Limpieza automática al salir de Buscar + historial de 3 búsquedas recientes (`usePlayer.tsx`, `TopBar.tsx`, `SearchView.tsx`):** al salir de la vista `Buscar`, el campo superior se vacía automáticamente y registra la consulta (si tiene al menos 2 caracteres, al pulsar `Enter` o al interactuar con un resultado) en un historial persistente (`deckmix:recentSearches`, máximo **3 entradas** únicas), con píldoras clicables, borrado individual (`X`) y botón `Borrar` al abrir Buscar, más `Escape` para limpiar o desenfocar la barra superior.
+- **Paridad i18n ES/EN (`src/i18n/locales/en/`, `src/i18n/locales/es/`):** agregadas y verificadas 1:1 en español e inglés todas las claves nuevas de diálogos, JSON de playlists, menús contextuales y buscador.
+
+---
+
+## [v1.2.3] - Mantenimiento: Corrección de Bugs, Deduplicación y Optimización Interna
+
+*(Basada en `v1.2.1`, manteniendo intactos el modo web en `localhost`, el modo escritorio Electron, la compatibilidad con bytecode V8 `.cjsc` y todos los elementos visuales y gráficos.)*
+
+### Corrección de Bugs y Condiciones de Carrera
+- **Proceso main de Electron, caché `.m4a` lossless y compatibilidad bytecode (`electron/main/index.ts`, `electron/main/mediaTools.ts`, `electron/main/libraryBridge.ts`, `electron/main/updater.ts`, `electron/main/userDataStore.ts`, `electron/main/discordRpc.ts`, `electron/main/remoteControlServer.ts`):**
+  - Eliminados los `import()` de fallback restantes en `libraryBridge.ts` y `updater.ts` usando `requireFromMain` (`createRequire`) para compatibilidad estricta con bytecode V8 (`.cjsc`).
+  - Preservados los índices originales de `cfg.folderPaths` en `bridge-scan` al reconstruir watchers/caché (evitando corrimiento de prefijos `f:N/` y errores `403` si una carpeta está offline), limpieza de listeners en `close` dentro de `createAbortableWebStream`, registro separado de hijos DSP (`activeDspFfmpegChildren`) para `media-kill-ffmpeg`, refresco forzado de caché al detectar/elegir FFmpeg y corrección de `flushAllSync()` en `userDataStore.ts` para limpiar `dirty` solo tras escritura exitosa.
+  - Endurecimiento de `.m4a` sin pérdida (`mediaTools.ts`, `AudioEngine.ts`) con listeners de `error` en `stdout`/`stderr`, `isKnownLossyM4aCodec` para evitar falsos rechazos en contenedores MP4 ambiguos, conteo exacto de bytes al podar `pruneM4aLosslessCache`, control de carrera sobre `finalPath`, lectura ligera solo de duración (`readElectronAudioDuration`) para DSP con FFmpeg, re-remux automático si la caché LRU en disco evicta un `.flac` y propagación del error al banner.
+  - Agregado `try/catch` en `handleRequest` de `remoteControlServer.ts` y reseteo de `lastSentSignature` en `discordRpc.ts` al cerrar o reconectar el pipe.
+- **Motor de Audio, Modo Mix, CUE y Estado (`src/audio/Deck.ts`, `src/audio/AudioEngine.ts`, `src/audio/cuePlayer.ts`, `src/audio/offlineMixRenderer.ts`, `src/analysis/analysisQueue.ts`, `src/storage/db.ts`, `src/storage/backup.ts`, `src/state/usePlayer.tsx`, `src/state/useKeyboardShortcuts.ts`):**
+  - Corrección de automatizaciones y bordes de transición en Web Audio: anclaje en `endCtx` en curvas planas/Q/Echo/Reverb/Mid-Side, limpieza residual de FX/Mid-Side, limpieza de `scheduledStopTimerId`/`playbackRate` al hacer `seek()` en streaming, `cancelScheduledStopAndRate()` para no cortar Track A al abortar un cruce, transición sin saltos bypass->activo en EQ Master y Balance L/R (con limpieza de `balanceNode` en `dispose()`), ajuste de `posAAtStart`/`startOffsetSec` y propagación de `autoGainLevel` en Auto-Mix, Mix Preview y promoción VBR.
+  - Endurecimiento de sincronización de Track B al hacer `seek()` en Modo Mix (`Deck.ts`, `AudioEngine.ts`): espera de asentamiento real de `<audio>` (`seekSettling`/`'seeked'`) antes de reevaluar el cruce, precarga temprana de ambos buffers A/B incluso en equipos `<= 4 GB` RAM (decodificación secuencial A->B sin bloqueo en `preloadNext` y retención en caché hasta `160 MB` PCM / `85 MB` archivo para pistas de hasta `7 min`), protección contra desalojo LRU del par armado, promoción diferida tras terminar `decodeTrackAudio()` de Track A (esperando antes de disparar Track B en `tickScheduler()`), ajuste de `startCtx`/`getRemainingWallSecTo()` frente a `startDelaySec`, ducking de fades previos al redisparar y limpieza de rampas en seeks pausados.
+  - Guard secuencial en `cuePlayer.ts` para `setSinkId`, `seek()` seguro antes de `readyState >= 1` y resolución `.m4a` lossless con token anti-carrera en CUE (`startCuePreview`); compensación exacta de tiempo reloj en `renderPlaylistMixToWavBlob`, conteo correcto al cancelar lotes en `analysisQueue.ts`, espera de hidratación en `deleteTracksByIds`, validación de índices `hotCues` y conservación de `midiMappings` en `backup.ts`, prioridad de `relativePath` vivo al editar tags en disco y método `clearErrorMessage()` para que `dismissStatusBanner()` descarte también `engineState.errorMessage`.
+- **Componentes de Interfaz y Utilidades (`WaveformCanvas.tsx`, `MixTransitionPanel.tsx`, `SettingsView.tsx`, `OnboardingModal.tsx`, `DevErrorToasts.tsx`, `NativeMiniPlayer.tsx`, `MiniPlayerButton.tsx`, `LyricsView.tsx`, `TrackList.tsx`, `TrackRow.tsx`, `PlayerBar.tsx`, `App.tsx`, `src/utils/`):**
+  - Corrección de casos límite en `WaveformCanvas.tsx` (nodos interiores acotados entre vecinos, `pendingNodeCommitRef` con limpieza por pestaña, `pointercancel` sin seek falso, navegación por teclado en el slider de paneo) y `MixTransitionPanel.tsx` (`previewSeqRef`/`mountedRef`/par activo en operaciones asíncronas y listener `keydown` estabilizado sin reinstalarse a 60 fps).
+  - `.catch` con `reportDevError` y validación de puerto remoto (`1024..65535`) en `SettingsView.tsx`, cierre con `Escape` en buscador de Ajustes y `VersionsPopover` en `LyricsView.tsx`, guards `mountedRef` y limpieza de timers en `OnboardingModal.tsx`/`DevErrorToasts.tsx`, corrección de `hasCut` (`!engineState.mixPreview.active`) y `draggingSeek` en mini reproductores, guards anti-doble-clic en listas/modales, limpieza de arrastre en `blur`/`dragend` en `App.tsx`, corrección de apilamiento y composición de scroll en `TrackList.tsx` para que los botones `Automático` / `Personalizado` del modo Mix se desplacen unidos a la lista bajo la cabecera fija (`isolate z-0` / `sticky z-20`), y mejoras de seguridad/LRU/sub-clustering en `duplicates.ts`, `coverColor.ts`, `audioSource.ts` y `devErrorBus.ts`.
+
+### Simplificación y Reducción de Código Duplicado
+- **Helpers compartidos en Electron y Almacenamiento (`electron/main/fsUtils.ts`, `electron/preload/index.ts`, `src/storage/db.ts`, `src/storage/localBridge.ts`, `src/storage/backup.ts`):** unificación en `fsUtils.ts` de escritura atómica, `safeUnlink`, `requireFromMain`, validación de pantallas y bloqueo de DevTools en producción para 6 archivos de `electron/main/`; helpers `subscribeIpc`/`subscribeIpcVoid` en `electron/preload/index.ts` (`~50` líneas menos); y deduplicación en `db.ts`/`localBridge.ts` (`~110` líneas menos).
+- **Motor de Audio y Estado (`src/audio/masterEq.ts`, `src/audio/AudioEngine.ts`, `src/analysis/analysisQueue.ts`, `src/state/usePlayer.tsx`):** extracción de `abortTriggeredCrossover`, `commitCompletedTransition` y `playReadyDeck` en `AudioEngine.ts`, y helpers compartidos de playlists/pistas/EQ en `usePlayer.tsx` (`~200` líneas deduplicadas).
+- **Subcomponentes UI compartidos (`MiniPlayerSurface.tsx`, `ToggleSwitch.tsx`, `LibraryStatusBanners.tsx`, `MixTransitionPanel.tsx`, `SettingsView.tsx`, `TrackList.tsx`, `HomeView.tsx`, `formatTime.ts`):** unificación de ambos mini reproductores sobre `MiniPlayerSurface.tsx` (`~940` líneas netas reducidas) y extracción de tarjetas/switches repetidos en Mix, Ajustes, Biblioteca, Letras y modales manteniendo exactamente el mismo aspecto y layout.
+
+### Optimización Interna e Internacionalización
+- **Menor consumo de CPU, RAM e IPC:** caché TTL de `30 s` en `detectFfmpeg`, deduplicación de payloads SSE y sin reconstrucción innecesaria del DOM de cola en la UI móvil (`remoteControlServer.ts`), tope LRU de `256` entradas en `m4aLosslessSourceCache`, aislamiento del armado Auto-Mix frente a lotes DSP de otras pistas, debounce de `65 ms` para volumen remoto con cola memoizada, caché LRU de `500` portadas en `coverColor.ts` y `React.memo` en vistas/shell principales (`TopBar`, `PlayerBar`, `TrackList`, `HomeView`, `SearchView`, `ProfileView`, `SettingsView`, `DevErrorToasts`, `OnboardingModal`, `LyricsStageView`, `NowPlayingStageView`, `StageSpectrumVisualizer`).
+- **Pulido de marca y paridad i18n (`DeckMixLogo.tsx`, `TopBar.tsx`, `SettingsView.tsx`, `OnboardingModal.tsx`, `src/i18n/`):** isotipo SVG centrado al igual que el icono de la barra de tareas en barra superior, Ajustes y Bienvenida, etiqueta sutil `:dev` solo en `electron:dev`, paridad 1:1 verificada de `1442` claves ES/EN y cobertura completa del buscador de Ajustes.
+
+---
+
 ## [v1.2.1] - EQ Master Configurable, Balance Estéreo, Bienvenida, Modo Desarrollador y `.m4a` Sin Pérdida
 
 *(Incluye todas las mejoras y correcciones del Modo Mix de la compilación interna `v1.1.1`.)*
