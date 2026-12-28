@@ -4,6 +4,32 @@
 
 Registro cronológico de versiones y mejoras implementadas en DeckMix Player, ordenado de la versión más reciente a la más antigua.
 
+## [v1.4.2] - Integración Nativa de Stream, Controles de Windows, Menor Consumo y Correcciones
+
+*(Instalador Windows x64: `DeckMix.Player_1.4.2_x64-setup.exe`, `5.91 MB`, `SHA-256`: `855A43F8483B991FE61A74C7995B4D2E2DA9C680A06F669109AD467748E57B2D`.)*
+
+### Novedades y Mejoras
+- **Modo Stream nativo sin proceso auxiliar en segundo plano:** Stream DeckMix ahora funciona de forma integrada y bajo demanda, sin procesos extra en Modo Local, liberando memoria automáticamente tras inactividad y reduciendo drásticamente el tamaño del instalador (`5.91 MB` frente a `31.81 MB` en `v1.4.0`, `-81.4 %` — `-94.6 %` frente a `v1.3.6` `108.92 MB`).
+- **Optimización de RAM y CPU (especialmente en PCs de 4 GB):** Lectura de audio y modelos por bloques, renderizado incremental al exportar mezclas, gestión más estricta de caché y portadas en miniaturas optimizadas para la interfaz principal.
+- **Integración con Windows restaurada:**
+  - **Botones en la miniatura de la barra de tareas** (*Anterior*, *Reproducir / Pausar*, *Siguiente* y *Me gusta*) y **barra de progreso** sobre el icono de la app.
+  - **Icono en la bandeja del sistema (System Tray)** con menú rápido (Mostrar/Ocultar, Reproducir/Pausar, Anterior, Siguiente, Salir) y soporte de **minimizar a la bandeja al cerrar**.
+  - **Drag & Drop nativo de archivos sueltos**, borrado directo a la Papelera de reciclaje y control de energía nativo.
+- **Búsqueda y perfiles de artista mejorados:**
+  - Mejor detección y priorización de coincidencias exactas o por prefijo para **Álbumes** y **Artistas** en la vista **Todo**, junto a sugerencias clicables cuando un filtro no tiene resultados directos.
+  - Nuevas píldoras **Canciones** y **Álbumes / Singles** dentro del perfil de artista en Stream.
+- **Verificación de seguridad del instalador (`DeckMix.Player_1.4.2_x64-setup.exe`):** análisis público en [VirusTotal (`0/70` detecciones)](https://www.virustotal.com/gui/file/855a43f8483b991fe61a74c7995b4d2e2da9c680a06f669109ad467748e57b2d).
+
+### Correcciones
+- **Control Remoto Wi-Fi (`v1.4.0`):** Corregido el error que impedía cargar la interfaz web del control remoto en instalaciones reales y portables.
+- **Audio en el celular vía Control Remoto:** Corregida la reproducción de pistas de Stream desde el navegador móvil.
+- **Modo Stream:** Corregido el error que mostraba álbumes como si fueran canciones en perfiles de artistas, el problema de *Artista desconocido* en álbumes y sus pistas, las cabeceras que causaban `403` en fuentes alternativas, el margen de espera inicial para evitar errores `502` / timeout al abrir playlists mixeadas y el reintento automático cuando expira una URL.
+- **Navegación en reproductor y barra lateral:** Corregidos los enlaces de título y artista en la barra inferior, *En reproducción*, *Acerca del artista*, *Cola* y *Recientes* para que las pistas de Stream abran su álbum o artista correspondiente y no una vista local vacía.
+- **Mini Reproductor y estabilidad:** Corregida la pérdida de portada entre actualizaciones del Mini Reproductor, la importación de datos heredados, la sincronización de tiempo para la API local de complementos v1, la detección real de RAM del equipo y la verificación de integridad del actualizador.
+- **Nota:** Los atajos globales configurables regresarán en próximas actualizaciones `v1.4.x`.
+
+---
+
 ## [v1.4.0] - Nueva Base de Escritorio, Instalador de Windows, Actualizaciones Integradas y Migración Automática
 
 *(Instalador Windows x64: `DeckMix.Player_1.4.0_x64-setup.exe`, `31.81 MB`, `SHA-256`: `9C1114BF7BD0F4063688B6378D7633C05B1DC05249AC39D0402E18A41EC3DF76`.)*
