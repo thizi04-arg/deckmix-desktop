@@ -10,7 +10,7 @@
 
 ## Descarga e inicio rápido
 
-1. Entrá a la sección **Releases** de este repositorio y descargá **`DeckMix.Player_1.4.0_x64-setup.exe`** (`31.81 MB`, [VirusTotal `1/65`](https://www.virustotal.com/gui/file/9c1114bf7bd0f4063688b6378d7633c05b1dc05249ac39d0402e18a41ec3df76) — 1 falso positivo heurístico de Microsoft común en instaladores nuevos sin firma).
+1. Entrá a la sección **Releases** de este repositorio y descargá **`DeckMix.Player_1.4.2_x64-setup.exe`** (`5.91 MB`, [VirusTotal `0/70`](https://www.virustotal.com/gui/file/855a43f8483b991fe61a74c7995b4d2e2da9c680a06f669109ad467748e57b2d)).
 2. Ejecutá el instalador, elegí tu idioma (**Español** o **English**) y seguí el asistente hasta finalizar.
 3. Vinculá una o más carpetas de música local, o cambiá directo al modo **Stream** desde la barra superior (también podés elegir si DeckMix arranca siempre en **Local** o **Stream** desde **Configuración -> Biblioteca y Archivos**).
 
@@ -18,7 +18,7 @@
 
 En su instalación estándar, DeckMix guarda tu configuración, índice de biblioteca, playlists, historial y cachés en los datos de usuario de Windows. Además, conserva soporte de modo portable si utilizás una carpeta `DeckMix-Data`.
 
-- **Migración automática:** Al iniciar `v1.4.0` por primera vez, DeckMix detecta e importa automáticamente tus datos de versiones anteriores.
+- **Migración automática:** Al iniciar `v1.4.x` por primera vez, DeckMix detecta e importa automáticamente tus datos de versiones anteriores.
 - **Importación manual:** Si tenés una carpeta `DeckMix-Data` antigua en otro disco o pendrive, podés traerla cuando quieras desde **Configuración** con el botón **Importar carpeta DeckMix-Data** (genera un respaldo automático antes de reemplazar).
 
 ### Aviso de Windows SmartScreen
@@ -47,9 +47,9 @@ Al tratarse de un proyecto independiente distribuido sin firma comercial de cód
 - **Preescucha CUE, salidas de audio y controladoras MIDI DJ:** Selector de dispositivo de salida principal con salida secundaria opcional para **preescucha CUE**, cabezal CUE a 60 fps, volumen CUE inteligente y soporte para **controladoras MIDI DJ** con **MIDI Learn**.
 
 ### Interfaz liviana, personalización y Mini reproductor
-- **Base de escritorio renovada:** Descarga mucho más compacta (`31.81 MB` frente a `108.92 MB` en `v1.3.6`, `-70.8 %`), arranque rápido, sin destellos de consolas en segundo plano y modo de ahorro automático cuando la ventana pierde foco o está oculta (sin afectar el audio ni el Modo Mix).
+- **Base de escritorio liviana y nativa:** Descarga mucho más compacta (`5.91 MB` frente a `108.92 MB` en `v1.3.6`, `-94.6 %`), modo Stream nativo sin procesos auxiliares en segundo plano, arranque rápido, sin destellos de consolas y modo de ahorro automático cuando la ventana pierde foco o está oculta (sin afectar el audio ni el Modo Mix).
 - **Color de acento dinámico e interfaz a 60 FPS:** Elegí un color personalizado, sincronizalo con el **color de acento de Windows** o adaptalo dinámicamente a la **portada de la canción activa**, junto a listas virtualizadas a 60 FPS, scroll unificado, Nivel de zoom visual (`70 %`–`130 %`), hub de Configuración por categorías con buscador bilingüe y barra de reproducción limpia con menú contextual de 3 puntos para Loops, Stems y Temporizador.
-- **Integración con Windows:** Barra de título oscura personalizada, memoria de tamaño/posición entre monitores, pantalla completa con `F11` y Drag & Drop de carpetas y archivos de audio. *(Nota: algunas integraciones menores como botones en la vista previa de la barra de tareas, icono en la bandeja del sistema y atajos globales volverán en próximas actualizaciones `v1.4.x`.)*
+- **Integración con Windows:** Barra de título oscura personalizada, memoria de tamaño/posición entre monitores, pantalla completa con `F11`, botones en la vista previa de la barra de tareas (*Anterior*, *Reproducir / Pausar*, *Siguiente*, *Me gusta*), barra de progreso nativa, **icono en la bandeja del sistema (System Tray)** con menú rápido y opción de minimizar al cerrar, y Drag & Drop de carpetas y archivos de audio sueltos. *(Nota: los atajos globales configurables volverán en próximas actualizaciones `v1.4.x`.)*
 - **Mini reproductor flotante:** Ventana siempre visible con portadas locales y de Stream sincronizadas en 3 tamaños adaptativos — barra compacta (con Anterior/Play/Siguiente), portada grande con color dinámico y controles al pasar el mouse, y fila de reproducción interactiva con ajustes y volumen.
 
 ### Biblioteca inteligente, letras sincronizadas y utilidades
@@ -83,7 +83,7 @@ Las siguientes imágenes son capturas de ejemplo de cómo se ve DeckMix una vez 
 
 ## Historial de cambios
 
-Consultá [CHANGELOG.es.md](./CHANGELOG.es.md) para ver el historial completo de versiones y las novedades de la `v1.4.0`.
+Consultá [CHANGELOG.es.md](./CHANGELOG.es.md) para ver el historial completo de versiones y las novedades de la `v1.4.2`.
 
 ## Licencia
 
