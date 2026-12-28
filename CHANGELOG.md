@@ -4,6 +4,32 @@
 
 Chronological record of versions and improvements implemented in DeckMix Player, ordered from newest to oldest.
 
+## [v1.4.2] - Native Stream Mode, Windows Integration, Lower Resource Usage, and Fixes
+
+*(Windows x64 installer: `DeckMix.Player_1.4.2_x64-setup.exe`, `5.91 MB`, `SHA-256`: `855A43F8483B991FE61A74C7995B4D2E2DA9C680A06F669109AD467748E57B2D`.)*
+
+### New Features & Improvements
+- **Native Stream mode without background helper process:** Stream DeckMix now runs directly inside the app on demand, with zero extra processes in Local mode, automatic memory release after inactivity, and a drastically smaller installer (`5.91 MB` vs `31.81 MB` in `v1.4.0`, `-81.4%` — `-94.6%` vs `v1.3.6` `108.92 MB`).
+- **RAM & CPU optimizations (especially on 4 GB RAM PCs):** Chunked audio and model loading, incremental offline mix rendering, stricter caching limits, and optimized artwork thumbnails in the main UI.
+- **Restored Windows integration:**
+  - **Taskbar thumbnail buttons** (*Previous*, *Play/Pause*, *Next*, *Like*) and **native taskbar progress bar**.
+  - **System Tray icon** with quick menu (Show/Hide, Play/Pause, Previous, Next, Quit) and **minimize to tray on close**.
+  - **Native Drag & Drop for loose audio files**, native Recycle Bin deletion, and power-saving prevention while playing.
+- **Improved search & artist profiles:**
+  - Better album and artist discovery with exact/prefix ranking in **All** results and clickable suggestions when a filtered tab has no direct matches.
+  - Added **Songs** and **Albums / Singles** pills on Stream artist pages.
+- **Installer security verification (`DeckMix.Player_1.4.2_x64-setup.exe`):** public [VirusTotal scan report (`0/70` detections)](https://www.virustotal.com/gui/file/855a43f8483b991fe61a74c7995b4d2e2da9c680a06f669109ad467748e57b2d).
+
+### Fixes
+- **Wi-Fi Remote Control (`v1.4.0`):** Fixed the error preventing the remote web interface from loading in installed and portable builds.
+- **Mobile audio via Remote Control:** Fixed Stream track playback from the phone browser.
+- **Stream mode:** Fixed albums showing up as playable songs inside artist pages, fixed *Unknown Artist* on albums and tracks, fixed request headers causing `403` errors on alternate audio sources, increased startup timeout to prevent `502` errors on mixed playlists, and automatic retry when stream URLs expire.
+- **Player & sidebar navigation:** Fixed title and artist links in the bottom bar, *Now Playing*, *About the artist*, *Queue*, and *Recents* so Stream tracks open their Stream album/artist instead of an empty local view.
+- **Mini Player & stability:** Fixed cover artwork disappearing between Mini Player updates, fixed legacy data import, fixed timing sync for the Local Addons API v1, accurate physical RAM detection, and updater integrity verification.
+- **Note:** Configurable global shortcuts will return in upcoming `v1.4.x` updates.
+
+---
+
 ## [v1.4.0] - Rebuilt Desktop Foundation, Windows Installer, In-App Updates, and Automatic Migration
 
 *(Windows x64 installer: `DeckMix.Player_1.4.0_x64-setup.exe`, `31.81 MB`, `SHA-256`: `9C1114BF7BD0F4063688B6378D7633C05B1DC05249AC39D0402E18A41EC3DF76`.)*
