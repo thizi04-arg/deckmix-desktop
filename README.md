@@ -10,7 +10,7 @@
 
 ## Download and Quick Start
 
-1. Go to the **Releases** section of this repository and download **`DeckMix.Player_1.4.0_x64-setup.exe`** (`31.81 MB`, [VirusTotal `1/65`](https://www.virustotal.com/gui/file/9c1114bf7bd0f4063688b6378d7633c05b1dc05249ac39d0402e18a41ec3df76) — 1 heuristic Microsoft flag common on new unsigned installers).
+1. Go to the **Releases** section of this repository and download **`DeckMix.Player_1.4.2_x64-setup.exe`** (`5.91 MB`, [VirusTotal `0/70`](https://www.virustotal.com/gui/file/855a43f8483b991fe61a74c7995b4d2e2da9c680a06f669109ad467748e57b2d)).
 2. Run the installer, choose your language (**English** or **Español**), and follow the setup wizard to finish.
 3. Link one or more local music folders, or switch directly to **Stream** mode from the top bar (you can also set your preferred startup mode — **Local** or **Stream** — in **Settings -> Library & Files**).
 
@@ -18,7 +18,7 @@
 
 In its standard installation, DeckMix stores your settings, library index, playlists, listening history, and caches in Windows user data. It also preserves portable mode support when used with a `DeckMix-Data` folder.
 
-- **Automatic migration:** On the first launch of `v1.4.0`, DeckMix automatically detects and imports your data from previous versions.
+- **Automatic migration:** On the first launch of `v1.4.x`, DeckMix automatically detects and imports your data from previous versions.
 - **Manual import:** If you have an older `DeckMix-Data` folder on another drive or USB stick, you can bring it over anytime from **Settings** using the **Import legacy DeckMix-Data** button (it creates an automatic backup before replacing).
 
 ### Windows SmartScreen Notice
@@ -47,9 +47,9 @@ Because DeckMix Player Desktop is an independent project distributed without a c
 - **CUE pre-listening, audio outputs, and MIDI DJ controllers:** Primary output device selector with optional secondary **CUE pre-listening** output, live 60 fps CUE playhead, smart CUE volume, and **MIDI DJ controller** support with **MIDI Learn**.
 
 ### Lightweight UI, Personalization, and Mini Player
-- **Rebuilt desktop foundation:** Much smaller download (`31.81 MB` vs `108.92 MB` in `v1.3.6`, `-70.8%`), faster startup, no flashing console windows during background tasks, and automatic low-power mode when unfocused or hidden (without affecting audio or Mix Mode).
+- **Lightweight native foundation:** Dramatically smaller download (`5.91 MB` vs `108.92 MB` in `v1.3.6`, `-94.6%`), native Stream mode without extra background processes, faster startup, no flashing console windows during background tasks, and automatic low-power mode when unfocused or hidden (without affecting audio or Mix Mode).
 - **Dynamic Accent Theme & 60 FPS UI:** Choose a custom accent color, sync automatically with your **Windows system accent color**, or adapt dynamically to the **current track cover**, alongside 60 FPS virtualized track lists, unified scrolling, visual Zoom (`70 %`–`130 %`), a categorized Settings hub with bilingual search, and a tidy playback bar with a contextual 3-dot menu for Loops, Stems, and Sleep Timer.
-- **Windows integration:** Custom dark title bar, multi-monitor window memory, `F11` fullscreen, and Drag & Drop for folders and audio files. *(Note: a few minor Windows integration features such as taskbar thumbnail buttons, system tray icon, and global shortcuts will return in upcoming `v1.4.x` updates.)*
+- **Windows integration:** Custom dark title bar, multi-monitor window memory, `F11` fullscreen, taskbar thumbnail controls (*Previous*, *Play/Pause*, *Next*, *Like*), native taskbar progress bar, **System Tray** icon with quick menu and minimize-to-tray option, and Drag & Drop for folders and loose audio files. *(Note: configurable global shortcuts will return in upcoming `v1.4.x` updates.)*
 - **Floating Mini Player:** Always-on-top window with synced local and Stream artwork in 3 adaptive sizes — compact bar (with Previous/Play/Next), large cover with dynamic accent tint and clean hover controls, and an interactive play queue with settings and volume control.
 
 ### Smart Library, Synced Lyrics, and Utilities
@@ -83,7 +83,7 @@ The images below are sample screenshots showing DeckMix after loading a music li
 
 ## Changelog
 
-See [CHANGELOG.md](./CHANGELOG.md) for the full version history and `v1.4.0` release notes.
+See [CHANGELOG.md](./CHANGELOG.md) for the full version history and `v1.4.2` release notes.
 
 ## License
 
